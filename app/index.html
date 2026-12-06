@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Twitter Sentiment Analyzer</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --border: #e5e7eb;
+      --text: #111827;
+      --muted: #6b7280;
+      --accent: #111827;
+      --accent-hover: #374151;
+      --pos: #059669;
+      --pos-bg: #ecfdf5;
+      --neg: #dc2626;
+      --neg-bg: #fef2f2;
+      --neu: #b45309;
+      --neu-bg: #fffbeb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 620px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #9ca3af;
+    }
+
+    .status-pill.online {
+      background: var(--pos-bg);
+      color: var(--pos);
+    }
+
+    .status-pill.online .dot {
+      background: var(--pos);
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #374151;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 112px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text);
+      resize: vertical;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.08);
+    }
+
+    .samples {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .samples span {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .chip {
+      font-size: 0.78rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fafafa;
+      color: #374151;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .chip:hover {
+      background: #f3f4f6;
+      border-color: #d1d5db;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+    }
+
+    .char-count {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    button.primary:hover {
+      background: var(--accent-hover);
+    }
+
+    button.primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    button.secondary {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    button.secondary:hover {
+      background: #f9fafb;
+      color: var(--text);
+    }
+
+    .error-box {
+      display: none;
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--neg-bg);
+      color: var(--neg);
+      font-size: 0.86rem;
+      font-weight: 500;
+    }
+
+    .result-card {
+      display: none;
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    .result-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    .badge.Positive { background: var(--pos-bg); color: var(--pos); }
+    .badge.Negative { background: var(--neg-bg); color: var(--neg); }
+    .badge.Neutral  { background: var(--neu-bg); color: var(--neu); }
+
+    .meta {
+      display: flex;
+      gap: 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .meta strong {
+      color: var(--text);
+    }
+
+    .prob-row {
+      margin-bottom: 12px;
+    }
+
+    .prob-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      margin-bottom: 5px;
+      color: #374151;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: #f3f4f6;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+      width: 0%;
+    }
+
+    .bar-fill.pos { background: var(--pos); }
+    .bar-fill.neg { background: var(--neg); }
+
+    .review-note {
+      display: none;
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--neu-bg);
+      color: var(--neu);
+      font-size: 0.82rem;
+    }
+
+    .footer {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .footer a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="header">
+      <div>
+        <h1>Twitter Sentiment Analyzer</h1> 
+        <p class="subtitle">Leakage-free NLP pipeline with 58% confidence routing</p>
+      </div>
+      <div id="apiStatus" class="status-pill">
+        <span class="dot"></span>
+        <span>Checking API</span>
+      </div>
+    </div>
+
+    <label for="tweetInput">Enter a tweet to analyze</label>
+    <textarea
+      id="tweetInput"
+      maxlength="1000"
+      placeholder="Type or paste a tweet here... (Press Ctrl + Enter to analyze)"
+    ></textarea>
+
+    <div class="samples">
+      <span>Try sample:</span>
+      <button type="button" class="chip" data-text="I really love this update, everything runs so smoothly!">Positive</button>
+      <button type="button" class="chip" data-text="Worst crash ever, this app is not working at all.">Negative</button>
+      <button type="button" class="chip" data-text="The update was released at 4pm today.">Neutral</button>
+      <button type="button" class="chip" data-text="I don't care about this feature anymore.">Negation test</button>
+    </div>
+
+    <div class="actions">
+      <span id="charCount" class="char-count">0 / 1000</span>
+      <div class="btn-group">
+        <button type="button" id="clearBtn" class="secondary">Clear</button>
+        <button type="button" id="analyzeBtn" class="primary">Analyze Sentiment</button>
+      </div>
+    </div>
+
+    <div id="errorBox" class="error-box"></div>
+
+    <section id="resultCard" class="result-card">
+      <div class="result-top">
+        <span id="sentimentBadge" class="badge">Neutral</span>
+        <div class="meta">
+          <span>Status: <strong id="statusText">—</strong></span>
+          <span>Confidence: <strong id="confidenceText">—</strong></span>
+          <span>Latency: <strong id="latencyText">—</strong></span>
+        </div>
+      </div>
+
+      <div class="prob-row">
+        <div class="prob-header">
+          <span>Positive probability</span>
+          <strong id="posPct">0%</strong>
+        </div>
+        <div class="bar-track"><div id="posBar" class="bar-fill pos"></div></div>
+      </div>
+
+      <div class="prob-row">
+        <div class="prob-header">
+          <span>Negative probability</span>
+          <strong id="negPct">0%</strong>
+        </div>
+        <div class="bar-track"><div id="negBar" class="bar-fill neg"></div></div>
+      </div>
+
+      <div id="reviewNote" class="review-note">
+        Confidence is below 58% — automatically routed to <strong>Neutral (Needs Review)</strong> instead of forcing a guess.
+      </div>
+    </section>
+
+    <div class="footer">
+      <span>TF-IDF + Logistic Regression &middot; FastAPI</span>
+      <a href="/docs" target="_blank">Developer API Docs &rarr;</a>
+    </div>
+  </main>
+
+  <script>
+    const tweetInput = document.getElementById("tweetInput");
+    const charCount = document.getElementById("charCount");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const errorBox = document.getElementById("errorBox");
+    const resultCard = document.getElementById("resultCard");
+    const apiStatus = document.getElementById("apiStatus");
+
+    // Check API health on page load
+    fetch("/health")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.status === "ok") {
+          apiStatus.classList.add("online");
+          apiStatus.innerHTML = '<span class="dot"></span><span>Model Ready</span>';
+        }
+      })
+      .catch(() => {
+        apiStatus.innerHTML = '<span class="dot"></span><span>API Offline</span>';
+      });
+
+    tweetInput.addEventListener("input", () => {
+      charCount.textContent = `${tweetInput.value.length} / 1000`;
+    });
+
+    // 1-click sample buttons
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        tweetInput.value = chip.dataset.text;
+        charCount.textContent = `${tweetInput.value.length} / 1000`;
+        runPrediction();
+      });
+    });
+
+    clearBtn.addEventListener("click", () => {
+      tweetInput.value = "";
+      charCount.textContent = "0 / 1000";
+      errorBox.style.display = "none";
+      resultCard.style.display = "none";
+      tweetInput.focus();
+    });
+
+    tweetInput.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        runPrediction();
+      }
+    });
+
+    analyzeBtn.addEventListener("click", runPrediction);
+
+    async function runPrediction() {
+      const text = tweetInput.value.trim();
+      errorBox.style.display = "none";
+
+      if (!text) {
+        errorBox.textContent = "Please type a tweet before clicking Analyze.";
+        errorBox.style.display = "block";
+        return;
+      }
+
+      analyzeBtn.disabled = true;
+      analyzeBtn.textContent = "Analyzing...";
+
+      try {
+        const res = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text }),
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail?.[0]?.msg || data.detail || "Prediction failed.");
+        }
+
+        const badge = document.getElementById("sentimentBadge");
+        badge.textContent = data.sentiment;
+        badge.className = `badge ${data.sentiment}`;
+
+        document.getElementById("statusText").textContent =
+          data.status === "confident" ? "Confident" : "Needs Review";
+        document.getElementById("confidenceText").textContent =
+          `${(data.confidence * 100).toFixed(1)}%`;
+        document.getElementById("latencyText").textContent = `${data.latency_ms} ms`;
+
+        const posVal = (data.probabilities.Positive ?? 0) * 100;
+        const negVal = (data.probabilities.Negative ?? 0) * 100;
+
+        document.getElementById("posPct").textContent = `${posVal.toFixed(1)}%`;
+        document.getElementById("negPct").textContent = `${negVal.toFixed(1)}%`;
+        document.getElementById("posBar").style.width = `${posVal.toFixed(1)}%`;
+        document.getElementById("negBar").style.width = `${negVal.toFixed(1)}%`;
+
+        document.getElementById("reviewNote").style.display =
+          data.status === "needs_review" ? "block" : "none";
+
+        resultCard.style.display = "block";
+      } catch (err) {
+        errorBox.textContent = err.message;
+        errorBox.style.display = "block";
+      } finally {
+        analyzeBtn.disabled = false;
+        analyzeBtn.textContent = "Analyze Sentiment";
+      }
+    }
+  </script>
+</body>
+</html>

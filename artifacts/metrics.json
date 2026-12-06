@@ -1,0 +1,62 @@
+{
+  "data_leakage_audit": {
+    "total_validation_ids": 1000,
+    "overlapping_ids_purged_from_train": 1000,
+    "train_rows_purged_for_leakage": 5949
+  },
+  "train_rows": 37983,
+  "unique_train_tweet_ids": 6681,
+  "holdout_rows": 543,
+  "trained_classes": [
+    "Negative",
+    "Positive"
+  ],
+  "inference_output_labels": [
+    "Positive",
+    "Negative",
+    "Neutral (confidence < 0.58)"
+  ],
+  "cv_benchmark_5fold_group_safe": {
+    "MultinomialNB": {
+      "cv_accuracy": 0.7916,
+      "cv_f1_weighted": 0.7911,
+      "cv_f1_macro": 0.7901,
+      "avg_latency_ms": 0.577
+    },
+    "LinearSVC": {
+      "cv_accuracy": 0.7943,
+      "cv_f1_weighted": 0.7942,
+      "cv_f1_macro": 0.7936,
+      "avg_latency_ms": 0.393
+    },
+    "LogisticRegression": {
+      "cv_accuracy": 0.8024,
+      "cv_f1_weighted": 0.8023,
+      "cv_f1_macro": 0.8017,
+      "avg_latency_ms": 0.372
+    }
+  },
+  "best_params": {
+    "clf__C": 1.0,
+    "tfidf__min_df": 2
+  },
+  "holdout_metrics": {
+    "accuracy": 0.8527,
+    "precision_weighted": 0.8535,
+    "recall_weighted": 0.8527,
+    "f1_weighted": 0.8525,
+    "f1_macro": 0.8524,
+    "roc_auc": 0.9205
+  },
+  "confidence_routing_metrics": {
+    "confidence_threshold": 0.58,
+    "confident_coverage": 0.8821,
+    "confident_accuracy": 0.8852,
+    "routed_to_neutral_review_pct": 0.1179
+  },
+  "production_profile": {
+    "model_size_mb": 2.26,
+    "avg_single_tweet_latency_ms": 1.1,
+    "training_seconds": 70.9
+  }
+}
