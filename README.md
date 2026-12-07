@@ -8,7 +8,7 @@ Raw Tweet -> TextCleaner (negation-safe) -> TF-IDF (1-2 grams) -> Logistic Regre
                                                                            |
                                                            Confidence >= 58%?
                                                           /                  \
-                                               Yes: Positive / Negative     No: Neutral (needs_review)
+                                       Yes: Positive / Negative           No: Neutral (needs_review)
 ```
 
 ## Key Engineering Highlights
